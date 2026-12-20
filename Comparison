@@ -1,0 +1,80 @@
+ import java.util.ArrayList;
+import java.util.Random;
+
+/** Membandingkan kinerja Array vs ArrayList dan menampilkan hasil dalam tabel. */
+public class Comparison {
+
+    public static void main(String[] args) {
+        // ===== Demo sesuai contoh output =====
+        int[] arr = {10, 20, 30, 40, 50};
+        ArrayList<Integer> list = new ArrayList<>();
+        for (int x : arr) list.add(x);
+
+        System.out.print("Array Traversal: ");
+        ArrayOperations.traversal(arr);
+        System.out.print("ArrayList Traversal: ");
+        ArrayListOperations.traversal(list);
+
+        int i1 = ArrayOperations.linearSearch(arr, 30);
+        int i2 = ArrayListOperations.search(list, 30);
+        System.out.println("Pencarian 30 dalam Array: " + (i1 >= 0 ? "Ditemukan di indeks " + i1 : "Tidak ditemukan"));
+        System.out.println("Pencarian 30 dalam ArrayList: " + (i2 >= 0 ? "Ditemukan di indeks " + i2 : "Tidak ditemukan"));
+        System.out.println("Binary search 30 dalam Array: indeks " + ArrayOperations.binarySearch(arr, 30));
+
+        int[] arr2 = ArrayOperations.insert(arr, 2, 25);
+        ArrayListOperations.insert(list, 2, 25);
+        System.out.print("Array setelah penyisipan elemen 25: ");
+        ArrayOperations.traversal(arr2);
+        System.out.print("ArrayList setelah penyisipan elemen 25: ");
+        ArrayListOperations.traversal(list);
+
+        int[] arr3 = ArrayOperations.delete(arr2, 2);
+        ArrayListOperations.removeAt(list, 2);
+        System.out.print("Array setelah penghapusan indeks 2: ");
+        ArrayOperations.traversal(arr3);
+        System.out.print("ArrayList setelah penghapusan indeks 2: ");
+        ArrayListOperations.traversal(list);
+
+        // ===== Benchmark =====
+        int[] sizes = {10, 100, 1000, 10000};
+        System.out.println();
+        System.out.println("Hasil perbandingan waktu eksekusi (ms, rata-rata 20 kali setelah warm-up)");
+        System.out.printf("%-8s | %-10s | %12s | %12s%n", "Ukuran", "Operasi", "Array", "ArrayList");
+        System.out.println("-".repeat(52));
+
+        for (int n : sizes) {
+            Random rnd = new Random(42);
+            int[] a = new int[n];
+            ArrayList<Integer> l = new ArrayList<>();
+            for (int i = 0; i < n; i++) { a[i] = rnd.nextInt(n * 10); l.add(a[i]); }
+            int target = a[n - 1];
+
+            double[] t = new double[8];
+            int rounds = 20;
+            for (int r = -5; r < rounds; r++) {
+                long s;
+                s = System.nanoTime(); ArrayOperations.linearSearch(a, target); long d1 = System.nanoTime() - s;
+                s = System.nanoTime(); ArrayListOperations.search(l, target); long d2 = System.nanoTime() - s;
+                s = System.nanoTime(); int[] a2 = ArrayOperations.insert(a, n / 2, 7); long d3 = System.nanoTime() - s;
+                ArrayList<Integer> l2 = new ArrayList<>(l);
+                s = System.nanoTime(); ArrayListOperations.insert(l2, n / 2, 7); long d4 = System.nanoTime() - s;
+                s = System.nanoTime(); ArrayOperations.delete(a2, n / 2); long d5 = System.nanoTime() - s;
+                s = System.nanoTime(); ArrayListOperations.removeAt(l2, n / 2); long d6 = System.nanoTime() - s;
+                int[] sorted = a.clone();
+                s = System.nanoTime(); java.util.Arrays.sort(sorted); long d7 = System.nanoTime() - s;
+                ArrayList<Integer> l3 = new ArrayList<>(l);
+                s = System.nanoTime(); ArrayListOperations.sort(l3); long d8 = System.nanoTime() - s;
+                if (r >= 0) {
+                    t[0] += d1; t[1] += d2; t[2] += d3; t[3] += d4;
+                    t[4] += d5; t[5] += d6; t[6] += d7; t[7] += d8;
+                }
+            }
+            String[] ops = {"Search", "Insert", "Delete", "Sort"};
+            for (int k = 0; k < 4; k++) {
+                System.out.printf("%-8d | %-10s | %12.5f | %12.5f%n", n, ops[k],
+                        t[k * 2] / rounds / 1e6, t[k * 2 + 1] / rounds / 1e6);
+            }
+            System.out.println("-".repeat(52));
+        }
+    }
+}
