@@ -1,0 +1,36 @@
+import java.util.ArrayList;
+import java.util.Collections;
+
+/** Operasi dasar pada ArrayList. */
+public class ArrayListOperations {
+
+    /** Traversal: menampilkan isi list. */
+    public static void traversal(ArrayList<Integer> list) {
+        System.out.println(list);
+    }
+
+    /** Menambahkan elemen di akhir list. Amortized O(1). */
+    public static void add(ArrayList<Integer> list, int value) {
+        list.add(value);
+    }
+
+    /** Menambahkan elemen pada indeks tertentu. O(n). */
+    public static void insert(ArrayList<Integer> list, int index, int value) {
+        list.add(index, value);
+    }
+
+    /** Menghapus elemen pada indeks tertentu. O(n). */
+    public static void removeAt(ArrayList<Integer> list, int index) {
+        list.remove(index);
+    }
+
+    /** Pencarian elemen: mengembalikan indeks atau -1. O(n). */
+    public static int search(ArrayList<Integer> list, int target) {
+        return list.indexOf(target);
+    }
+
+    /** Mengurutkan list secara ascending. O(n log n). */
+    public static void sort(ArrayList<Integer> list) {
+        Collections.sort(list);
+    }
+}
